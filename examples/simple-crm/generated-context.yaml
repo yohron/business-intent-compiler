@@ -1,0 +1,160 @@
+project:
+  name: "Simple CRM Customer Status"
+  summary: "A decision-support view for sales reps preparing for customer meetings."
+  source_type: "business_request"
+  source_text: "Sales reps need a view that lets them understand customer status within 30 seconds before a meeting."
+business_intent:
+  goal: "Help sales reps understand customer status within 30 seconds before a meeting."
+  background: "Customer information is spread across notes, tasks, and deal records."
+  business_value: "Reduce preparation time and improve follow-up quality."
+  success_definition: "A sales rep can identify the next action for each customer without opening multiple screens."
+users:
+  - role: "Sales Rep"
+    description: "Owns customer follow-up and meeting preparation."
+    goals:
+      - "Understand customer status quickly"
+      - "Identify the next action"
+      - "Avoid missing important follow-ups"
+    pain_points:
+      - "Customer data is scattered"
+      - "Important follow-up tasks are easy to miss"
+workflows:
+  - name: "Pre-meeting customer scan"
+    trigger: "A sales rep is about to prepare for a customer meeting."
+    steps:
+      - "Open the customer status view"
+      - "Scan deal status, last contact, open tasks, and important notes"
+      - "Identify the next action"
+      - "Update or complete a follow-up task if needed"
+    expected_outcome: "The rep knows what to discuss and what to do next."
+entities:
+  - name: "Customer"
+    description: "A customer account the sales rep manages."
+    fields:
+      - name: "name"
+        type: "string"
+        required: true
+        description: "Customer display name."
+      - name: "last_contacted_at"
+        type: "date"
+        required: false
+        description: "Most recent meaningful contact date."
+      - name: "deal_status"
+        type: "enum"
+        required: true
+        description: "Current sales pipeline status."
+      - name: "important_note"
+        type: "text"
+        required: false
+        description: "Short note that affects meeting preparation."
+      - name: "next_action"
+        type: "text"
+        required: false
+        description: "Recommended next follow-up action."
+    relationships:
+      - "Customer has zero or more Tasks"
+  - name: "Task"
+    description: "A follow-up item related to a customer."
+    fields:
+      - name: "title"
+        type: "string"
+        required: true
+        description: "Task summary."
+      - name: "due_date"
+        type: "date"
+        required: false
+        description: "When the task should be completed."
+      - name: "status"
+        type: "enum"
+        required: true
+        description: "Open or completed."
+    relationships:
+      - "Task belongs to one Customer"
+actions:
+  - actor: "Sales Rep"
+    action: "view"
+    target_entity: "Customer"
+    conditions:
+      - "Customer is assigned to the sales rep or visible to the sales team"
+    expected_result: "Customer status and next action are visible in one view."
+  - actor: "Sales Rep"
+    action: "update"
+    target_entity: "Task"
+    conditions:
+      - "Task belongs to a visible customer"
+    expected_result: "Task status reflects the latest follow-up state."
+screens:
+  - name: "Customer Status Dashboard"
+    purpose: "Allow sales reps to scan customer status quickly."
+    primary_user: "Sales Rep"
+    key_information:
+      - "Customer name"
+      - "Last contact date"
+      - "Deal status"
+      - "Open tasks"
+      - "Important note"
+      - "Next action"
+    primary_actions:
+      - "Filter by deal status"
+      - "Update next action"
+      - "Mark task as completed"
+    empty_state: "Show that no customers match the selected filters."
+    error_state: "Show a recoverable message when customer status cannot be loaded."
+permissions:
+  - role: "Sales Rep"
+    can_view:
+      - "Assigned customers"
+      - "Visible team customers"
+      - "Customer tasks"
+    can_create:
+      - "Customer tasks"
+    can_update:
+      - "Customer next action"
+      - "Customer tasks"
+    can_delete:
+      - "No core records"
+    can_approve:
+      - "No approval actions"
+    restrictions:
+      - "Cannot delete customers from this workflow"
+acceptance_criteria:
+  - id: "AC-001"
+    description: "Sales reps can see customer status and next action in a single view."
+    verification_method: "Manual UI check or component test."
+    priority: "must"
+  - id: "AC-002"
+    description: "Sales reps can filter customers by deal status."
+    verification_method: "Manual UI check or interaction test."
+    priority: "must"
+  - id: "AC-003"
+    description: "Sales reps can mark a visible task as completed without leaving the workflow."
+    verification_method: "Manual UI check or integration test."
+    priority: "should"
+non_functional_requirements:
+  security: "Only permitted customer records should be visible."
+  performance: "The primary status view should remain responsive for normal sales-team list sizes."
+  availability: "The workflow should degrade with a clear error state if data cannot be loaded."
+  accessibility: "Core information and task actions should be keyboard accessible."
+  audit_log: "Task completion and next-action updates should be auditable if the host system supports audit logging."
+  data_retention: "Use existing customer and task retention policies."
+non_goals:
+  - description: "Do not build a full CRM suite."
+  - description: "Do not add forecasting or revenue analytics."
+risks:
+  - risk: "The source does not define exact deal statuses."
+    impact: "Filters may not match existing sales terminology."
+    mitigation: "Use repository or domain defaults and report assumptions."
+agent_instruction:
+  implementation_goal: "Implement the smallest customer-status workflow that satisfies the acceptance criteria."
+  constraints:
+    - "Inspect the existing repository before choosing files or UI patterns."
+    - "Do not add generic CRM features outside the stated workflow."
+  quality_gates:
+    - "Acceptance criteria are satisfied."
+    - "Existing tests are not broken."
+    - "No unnecessary dependencies are added."
+  final_report_format:
+    - "What changed"
+    - "Acceptance criteria status"
+    - "Verification steps"
+    - "Unresolved risks or assumptions"

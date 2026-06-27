@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/business-intent-compiler/schemas/product-context.schema.json",
+  "title": "Product Context",
+  "type": "object",
+  "required": ["business_intent"],
+  "properties": {
+    "business_intent": {
+      "$ref": "#/definitions/business_intent"
+    }
+  },
+  "definitions": {
+    "business_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "background", "business_value", "success_definition"],
+      "properties": {
+        "goal": { "type": "string", "minLength": 1 },
+        "background": { "type": "string", "minLength": 1 },
+        "business_value": { "type": "string", "minLength": 1 },
+        "success_definition": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,231 @@
+project:
+  name: "Grant Application Tracking"
+  summary: "A lightweight role-based tracking system for grant applications."
+  source_type: "rfp"
+  source_text: "A public agency needs a lightweight grant application tracking system with role-based access, audit logs, accessibility, and traceability."
+business_intent:
+  goal: "Track grant applications from submission through review with accountable status visibility."
+  background: "Applications and review states are difficult to monitor across staff."
+  business_value: "Improve transparency, reduce overdue reviews, and support public-sector accountability."
+  success_definition: "Applicants can submit applications, review officers can update review status, and administrators can identify overdue or action-required applications."
+users:
+  - role: "Applicant"
+    description: "External or internal applicant submitting a grant application."
+    goals:
+      - "Submit an application"
+      - "See submission status"
+    pain_points:
+      - "Unclear whether an application was received"
+  - role: "Review Officer"
+    description: "Staff member responsible for completeness checks and review status updates."
+    goals:
+      - "Review assigned applications"
+      - "Update completeness and status"
+    pain_points:
+      - "Hard to prioritize overdue reviews"
+  - role: "Program Administrator"
+    description: "Program owner monitoring application workload and exceptions."
+    goals:
+      - "See status counts"
+      - "Identify overdue reviews"
+      - "Trace requirements to acceptance evidence"
+    pain_points:
+      - "Limited visibility across review workload"
+workflows:
+  - name: "Application submission and review"
+    trigger: "An applicant submits a grant application."
+    steps:
+      - "Applicant submits required application information"
+      - "Review officer checks completeness"
+      - "Review officer updates review status"
+      - "Administrator monitors status counts and overdue reviews"
+    expected_outcome: "Application state is visible and auditable through the review workflow."
+entities:
+  - name: "GrantApplication"
+    description: "A submitted grant application."
+    fields:
+      - name: "applicant_name"
+        type: "string"
+        required: true
+        description: "Applicant display name."
+      - name: "program"
+        type: "string"
+        required: true
+        description: "Grant program name."
+      - name: "status"
+        type: "enum"
+        required: true
+        description: "Submitted, incomplete, in_review, approved, rejected, or needs_action."
+      - name: "submitted_at"
+        type: "datetime"
+        required: true
+        description: "Submission timestamp."
+      - name: "review_due_at"
+        type: "date"
+        required: false
+        description: "Target review due date."
+    relationships:
+      - "GrantApplication has many ReviewEvents"
+  - name: "ReviewEvent"
+    description: "An auditable review update."
+    fields:
+      - name: "actor"
+        type: "reference"
+        required: true
+        description: "Reviewer or administrator who made the update."
+      - name: "status"
+        type: "enum"
+        required: true
+        description: "Status after the update."
+      - name: "comment"
+        type: "text"
+        required: false
+        description: "Reason or context for the update."
+      - name: "created_at"
+        type: "datetime"
+        required: true
+        description: "Update timestamp."
+    relationships:
+      - "ReviewEvent belongs to one GrantApplication"
+actions:
+  - actor: "Applicant"
+    action: "create"
+    target_entity: "GrantApplication"
+    conditions:
+      - "Required submission fields are present"
+    expected_result: "Application is submitted and visible to review staff."
+  - actor: "Review Officer"
+    action: "update"
+    target_entity: "GrantApplication"
+    conditions:
+      - "Application is assigned or visible for review"
+    expected_result: "Review status and audit event are updated."
+  - actor: "Program Administrator"
+    action: "view"
+    target_entity: "GrantApplication"
+    conditions:
+      - "Administrator has program access"
+    expected_result: "Dashboard shows status counts, overdue reviews, and action-required applications."
+screens:
+  - name: "Grant Application Dashboard"
+    purpose: "Help administrators monitor workload and exceptions."
+    primary_user: "Program Administrator"
+    key_information:
+      - "Status counts"
+      - "Overdue reviews"
+      - "Applications requiring action"
+      - "Recent review activity"
+    primary_actions:
+      - "Filter by status"
+      - "Open application details"
+      - "Review audit history"
+    empty_state: "Show that there are no applications matching the selected filter."
+    error_state: "Show that dashboard data could not be loaded and allow retry."
+  - name: "Application Submission"
+    purpose: "Allow applicants to submit required grant information."
+    primary_user: "Applicant"
+    key_information:
+      - "Required fields"
+      - "Submission confirmation"
+      - "Current status"
+    primary_actions:
+      - "Submit application"
+      - "Review validation errors"
+    empty_state: "Show a blank submission form."
+    error_state: "Show validation or submission failure details."
+permissions:
+  - role: "Applicant"
+    can_view:
+      - "Own applications"
+    can_create:
+      - "Grant applications"
+    can_update:
+      - "Own draft applications"
+    can_delete:
+      - "No submitted applications"
+    can_approve:
+      - "No approval actions"
+    restrictions:
+      - "Cannot see other applicants' submissions"
+  - role: "Review Officer"
+    can_view:
+      - "Assigned or visible applications"
+    can_create:
+      - "Review events"
+    can_update:
+      - "Review status"
+    can_delete:
+      - "No application records"
+    can_approve:
+      - "No final award decision in this MVP"
+    restrictions:
+      - "Cannot edit applicant identity fields"
+  - role: "Program Administrator"
+    can_view:
+      - "Program applications"
+      - "Dashboard metrics"
+      - "Audit history"
+    can_create:
+      - "No applicant records"
+    can_update:
+      - "Administrative review metadata"
+    can_delete:
+      - "No application records"
+    can_approve:
+      - "No final award decision in this MVP"
+    restrictions:
+      - "Cannot bypass audit logging"
+acceptance_criteria:
+  - id: "AC-001"
+    description: "Applicants can submit a grant application with required fields and receive a visible submitted state."
+    verification_method: "Form or API test."
+    priority: "must"
+  - id: "AC-002"
+    description: "Review officers can update completeness or review status for visible applications."
+    verification_method: "Role-based workflow test."
+    priority: "must"
+  - id: "AC-003"
+    description: "Administrators can see status counts, overdue reviews, and applications requiring action."
+    verification_method: "Dashboard check or component test."
+    priority: "must"
+  - id: "AC-004"
+    description: "Review updates create audit history with actor, status, timestamp, and optional comment."
+    verification_method: "Integration test or data inspection."
+    priority: "must"
+  - id: "AC-005"
+    description: "Primary submission and dashboard workflows are keyboard accessible."
+    verification_method: "Manual accessibility check."
+    priority: "should"
+non_functional_requirements:
+  security: "Role-based access must prevent applicants from viewing other applications."
+  performance: "Dashboard metrics should load within normal administrative usage expectations."
+  availability: "Submission failures should preserve user-entered data when possible."
+  accessibility: "Primary workflows should support keyboard navigation and clear labels."
+  audit_log: "Review status changes must be auditable."
+  data_retention: "Application and audit data should follow agency retention policy."
+non_goals:
+  - description: "Do not implement final award payment processing."
+  - description: "Do not build a configurable grants platform."
+risks:
+  - risk: "RFP does not specify exact status taxonomy."
+    impact: "Status values may need adjustment during stakeholder review."
+    mitigation: "Use a minimal status set and document assumptions."
+  - risk: "Accessibility standard level is not specified."
+    impact: "Verification may be too weak for procurement."
+    mitigation: "Default to basic keyboard and label checks, then request exact target standard."
+agent_instruction:
+  implementation_goal: "Implement the smallest grant application tracking workflow that satisfies RFP-style acceptance criteria."
+  constraints:
+    - "Maintain role-based access boundaries."
+    - "Record review status changes in audit history."
+    - "Do not build final award or payment processing."
+  quality_gates:
+    - "Acceptance criteria are satisfied."
+    - "RFP compliance matrix remains traceable."
+    - "Permissions and audit logging are considered."
+  final_report_format:
+    - "What changed"
+    - "Acceptance criteria status"
+    - "Compliance matrix notes"
+    - "Verification steps"
+    - "Unresolved risks or assumptions"
