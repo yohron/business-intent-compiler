@@ -1,0 +1,93 @@
+project:
+  name:
+  summary:
+  source_type:
+  source_text:
+business_intent:
+  goal:
+  background:
+  business_value:
+  success_definition:
+users:
+  - role:
+    description:
+    goals:
+      - ""
+    pain_points:
+      - ""
+workflows:
+  - name:
+    trigger:
+    steps:
+      - ""
+    expected_outcome:
+entities:
+  - name:
+    description:
+    fields:
+      - name:
+        type:
+        required:
+        description:
+    relationships:
+      - ""
+actions:
+  - actor:
+    action:
+    target_entity:
+    conditions:
+      - ""
+    expected_result:
+screens:
+  - name:
+    purpose:
+    primary_user:
+    key_information:
+      - ""
+    primary_actions:
+      - ""
+    empty_state:
+    error_state:
+permissions:
+  - role:
+    can_view:
+      - ""
+    can_create:
+      - ""
+    can_update:
+      - ""
+    can_delete:
+      - ""
+    can_approve:
+      - ""
+    restrictions:
+      - ""
+acceptance_criteria:
+  - id: AC-001
+    description:
+    verification_method:
+    priority: must
+non_functional_requirements:
+  security:
+  performance:
+  availability:
+  accessibility:
+  audit_log:
+  data_retention:
+non_goals:
+  - description:
+risks:
+  - risk:
+    impact:
+    mitigation:
+agent_instruction:
+  implementation_goal:
+  constraints:
+    - ""
+  quality_gates:
+    - ""
+  final_report_format:
+    - What changed
+    - Acceptance criteria status
+    - Verification steps
+    - Unresolved risks or assumptions
