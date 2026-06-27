@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <rect width="1200" height="720" fill="#f7f8fa"/>
+  <text x="600" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#17202a">business-intent-compiler Architecture</text>
+  <g font-family="Arial, sans-serif" font-size="22" fill="#17202a">
+    <rect x="70" y="180" width="230" height="120" rx="10" fill="#ffffff" stroke="#2f6f8f" stroke-width="3"/>
+    <text x="185" y="228" text-anchor="middle" font-weight="700">Business Input</text>
+    <text x="185" y="262" text-anchor="middle" font-size="18">RFP, notes, ideas</text>
+    <rect x="365" y="180" width="230" height="120" rx="10" fill="#ffffff" stroke="#527853" stroke-width="3"/>
+    <text x="480" y="228" text-anchor="middle" font-weight="700">Prompt Chain</text>
+    <text x="480" y="262" text-anchor="middle" font-size="18">Extract and map</text>
+    <rect x="660" y="180" width="230" height="120" rx="10" fill="#ffffff" stroke="#8a5a44" stroke-width="3"/>
+    <text x="775" y="228" text-anchor="middle" font-weight="700">Context Schema</text>
+    <text x="775" y="262" text-anchor="middle" font-size="18">Validate structure</text>
+    <rect x="955" y="180" width="190" height="120" rx="10" fill="#ffffff" stroke="#6c5ce7" stroke-width="3"/>
+    <text x="1050" y="228" text-anchor="middle" font-weight="700">Goal Prompt</text>
+    <text x="1050" y="262" text-anchor="middle" font-size="18">Agent-ready</text>
+    <rect x="365" y="435" width="230" height="120" rx="10" fill="#ffffff" stroke="#527853" stroke-width="3"/>
+    <text x="480" y="483" text-anchor="middle" font-weight="700">Examples</text>
+    <text x="480" y="517" text-anchor="middle" font-size="18">3 reference cases</text>
+    <rect x="660" y="435" width="230" height="120" rx="10" fill="#ffffff" stroke="#8a5a44" stroke-width="3"/>
+    <text x="775" y="483" text-anchor="middle" font-weight="700">Evaluation</text>
+    <text x="775" y="517" text-anchor="middle" font-size="18">Criteria and gates</text>
+  </g>
+  <g stroke="#17202a" stroke-width="4" fill="none" marker-end="url(#arrow)">
+    <path d="M300 240 H365"/>
+    <path d="M595 240 H660"/>
+    <path d="M890 240 H955"/>
+    <path d="M480 300 V435"/>
+    <path d="M775 300 V435"/>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#17202a"/>
+    </marker>
+  </defs>
+</svg>

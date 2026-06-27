@@ -1,0 +1,198 @@
+project:
+  name: "Internal Request Approval"
+  summary: "A role-based approval workflow for employee operational requests."
+  source_type: "business_request"
+  source_text: "Operations teams need an internal request approval workflow with manager approval, finance processing, and audit trail."
+business_intent:
+  goal: "Route internal requests through accountable approval and finance processing."
+  background: "Requests are handled manually and decision history is difficult to audit."
+  business_value: "Improve process control, reduce lost requests, and create accountability."
+  success_definition: "Each request has a clear status, assigned decision owner, and visible audit history."
+users:
+  - role: "Employee"
+    description: "Submits requests and tracks their status."
+    goals:
+      - "Submit a request"
+      - "Understand request status"
+    pain_points:
+      - "Unclear where a request is in the process"
+  - role: "Manager"
+    description: "Reviews employee requests."
+    goals:
+      - "Approve or reject requests"
+      - "See pending decisions"
+    pain_points:
+      - "Approvals are scattered across messages"
+  - role: "Finance"
+    description: "Processes approved requests."
+    goals:
+      - "See approved requests"
+      - "Mark requests ready for processing"
+    pain_points:
+      - "Finance receives incomplete approval evidence"
+workflows:
+  - name: "Submit and approve request"
+    trigger: "An employee needs an operational request approved."
+    steps:
+      - "Employee submits a request"
+      - "Manager reviews the request"
+      - "Manager approves or rejects the request"
+      - "Finance reviews approved requests"
+      - "Finance marks approved requests ready for processing"
+    expected_outcome: "The request status and decision history are clear."
+entities:
+  - name: "Request"
+    description: "An internal operational request requiring approval."
+    fields:
+      - name: "title"
+        type: "string"
+        required: true
+        description: "Short request title."
+      - name: "description"
+        type: "text"
+        required: true
+        description: "Request details."
+      - name: "status"
+        type: "enum"
+        required: true
+        description: "Draft, submitted, approved, rejected, or ready_for_processing."
+      - name: "submitted_by"
+        type: "reference"
+        required: true
+        description: "Employee who submitted the request."
+    relationships:
+      - "Request has many AuditEvents"
+  - name: "AuditEvent"
+    description: "A recorded status change or decision."
+    fields:
+      - name: "actor"
+        type: "reference"
+        required: true
+        description: "User who performed the action."
+      - name: "action"
+        type: "string"
+        required: true
+        description: "Recorded action."
+      - name: "created_at"
+        type: "datetime"
+        required: true
+        description: "When the action happened."
+    relationships:
+      - "AuditEvent belongs to one Request"
+actions:
+  - actor: "Employee"
+    action: "create"
+    target_entity: "Request"
+    conditions:
+      - "Employee is authenticated"
+    expected_result: "A submitted request is available for manager review."
+  - actor: "Manager"
+    action: "approve"
+    target_entity: "Request"
+    conditions:
+      - "Manager is not the submitter"
+      - "Request is submitted"
+    expected_result: "Request status becomes approved and an audit event is recorded."
+  - actor: "Finance"
+    action: "update"
+    target_entity: "Request"
+    conditions:
+      - "Request is approved"
+    expected_result: "Request is marked ready for processing."
+screens:
+  - name: "Request Inbox"
+    purpose: "Show actionable requests for the current user's role."
+    primary_user: "Manager"
+    key_information:
+      - "Request title"
+      - "Submitter"
+      - "Current status"
+      - "Submitted date"
+      - "Decision history"
+    primary_actions:
+      - "Approve request"
+      - "Reject request"
+      - "Open request details"
+    empty_state: "Show that there are no pending requests."
+    error_state: "Show that requests could not be loaded and allow retry."
+permissions:
+  - role: "Employee"
+    can_view:
+      - "Own requests"
+    can_create:
+      - "Requests"
+    can_update:
+      - "Own draft requests"
+    can_delete:
+      - "No submitted requests"
+    can_approve:
+      - "No approval actions"
+    restrictions:
+      - "Cannot approve own requests"
+  - role: "Manager"
+    can_view:
+      - "Submitted team requests"
+    can_create:
+      - "No workflow records"
+    can_update:
+      - "Submitted team request decisions"
+    can_delete:
+      - "No workflow records"
+    can_approve:
+      - "Submitted team requests"
+    restrictions:
+      - "Cannot approve requests they submitted"
+  - role: "Finance"
+    can_view:
+      - "Approved requests"
+    can_create:
+      - "No workflow records"
+    can_update:
+      - "Approved request processing status"
+    can_delete:
+      - "No workflow records"
+    can_approve:
+      - "No approval actions"
+    restrictions:
+      - "Cannot change manager approval decisions"
+acceptance_criteria:
+  - id: "AC-001"
+    description: "Employees can submit requests with title and description."
+    verification_method: "Form or API test."
+    priority: "must"
+  - id: "AC-002"
+    description: "Managers can approve or reject submitted requests but cannot approve their own requests."
+    verification_method: "Permission test or manual role check."
+    priority: "must"
+  - id: "AC-003"
+    description: "Every approval, rejection, and finance processing update records an audit event."
+    verification_method: "Integration test or audit log inspection."
+    priority: "must"
+non_functional_requirements:
+  security: "Role boundaries must prevent unauthorized approval and finance updates."
+  performance: "Request inbox should load efficiently for normal department request volumes."
+  availability: "Submission and approval failures should not create duplicate decisions."
+  accessibility: "Decision actions should be keyboard accessible and have clear labels."
+  audit_log: "Status changes must record actor, action, and timestamp."
+  data_retention: "Audit records should follow company retention policy."
+non_goals:
+  - description: "Do not build budget management."
+  - description: "Do not build multi-step configurable approval routing in the MVP."
+risks:
+  - risk: "The exact manager hierarchy is undefined."
+    impact: "Approval visibility may be too broad or too narrow."
+    mitigation: "Use existing user-role relationships if available and document assumptions."
+agent_instruction:
+  implementation_goal: "Implement a request approval workflow that preserves role boundaries and auditability."
+  constraints:
+    - "Do not allow self-approval."
+    - "Do not add configurable workflow builders."
+  quality_gates:
+    - "Acceptance criteria are satisfied."
+    - "Permission checks are covered."
+    - "Audit trail behavior is verified."
+  final_report_format:
+    - "What changed"
+    - "Acceptance criteria status"
+    - "Verification steps"
+    - "Unresolved risks or assumptions"
