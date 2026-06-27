@@ -1,0 +1,10 @@
+{
+  "name": "business-intent-compiler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:assets": "node scripts/generate-assets.mjs",
+    "test": "node tests/schema-validation.test.mjs && node tests/sample-context.test.mjs"
+  }
+}
